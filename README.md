@@ -1,6 +1,6 @@
 # CoreEL Preparation
 
-**The CHASE Continues**
+
 
 Interview and technical preparation notes for **CoreEL Technologies** (Design Engineer — Embedded Software).
 
@@ -28,3 +28,6 @@ CoreEL_preperation/
 - **Communication Protocols:** I2C, SPI, UART / RS-232, CAN
 - **Operating Systems & Drivers:** Linux / OS concepts, Linux device drivers, RTOS (FreeRTOS, IPC, interrupt priorities)
 - **Networking:** TCP/UDP network programming
+
+
+**The CHASE Continues**
