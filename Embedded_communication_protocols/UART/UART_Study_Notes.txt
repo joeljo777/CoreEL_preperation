@@ -1,0 +1,216 @@
+UART STUDY NOTES
+================
+
+1. UART BASICS
+--------------
+UART stands for Universal Asynchronous Receiver/Transmitter. It is an asynchronous serial communication method, so it does not use a separate clock line.
+
+For two MCUs:
+- MCU1 TX connects to MCU2 RX.
+- MCU2 TX connects to MCU1 RX.
+- Both MCUs should share a common GND.
+- TX and RX are crossed: transmitter output connects to the other device's receiver input.
+
+UART line states:
+- Idle: HIGH
+- Start bit: LOW
+- Stop bit: HIGH
+
+Both devices must use compatible baud rate, data length, parity and stop-bit settings.
+
+2. BAUD RATE AND BIT TIME
+-------------------------
+Example baud rate = 9600 bits/second.
+
+T_bit = 1 / baud rate
+      = 1 / 9600
+      = 104.17 microseconds
+
+Each bit occupies approximately 104.17 us.
+
+3. EXAMPLE: TRANSMITTING CHARACTER 'A'
+--------------------------------------
+Character 'A':
+- Hexadecimal: 0x41
+- Binary: 01000001
+
+UART transmits data LSB first (Least Significant Bit first).
+
+Transmission order:
+D0=1, D1=0, D2=0, D3=0, D4=0, D5=0, D6=1, D7=0.
+
+D7 is the MSB and is the last data bit transmitted.
+
+4. UART FRAME STRUCTURE
+-----------------------
+A typical UART frame contains:
+1. Start bit
+2. Data bits
+3. Optional parity bit
+4. Stop bit(s)
+
+The start bit is LOW and indicates the beginning of a frame.
+Data bits are transmitted LSB first.
+The parity bit is included only when parity is enabled.
+The stop bit is HIGH and marks the end of the frame.
+
+5. 8N1 CONFIGURATION
+--------------------
+8N1 means:
+- 8 data bits
+- N = No parity
+- 1 stop bit
+
+Frame:
+- 1 start bit
+- 8 data bits
+- 0 parity bits
+- 1 stop bit
+
+Total = 10 bits.
+
+For 0x41:
+Start | D0 D1 D2 D3 D4 D5 D6 D7 | Stop
+  0   |  1  0  0  0  0  0  1  0  |  1
+
+At 9600 baud:
+Transmission time = 10 x 104.17 us = approximately 1.0417 ms.
+
+6. HOW THE RECEIVER KNOWS WHEN DATA STARTS AND ENDS
+---------------------------------------------------
+Start detection:
+- While idle, RX is HIGH.
+- The receiver detects a HIGH-to-LOW transition.
+- This indicates a possible start bit.
+- The receiver uses its configured baud rate to sample the incoming signal, typically near the middle of each bit period.
+
+Data reception:
+- The receiver knows the expected number of data bits from its configuration.
+- For an 8-bit configuration, it samples eight data bits and reconstructs the byte.
+
+End detection:
+- After the configured data bits, the receiver expects a parity bit if parity is enabled.
+- It then expects the stop bit.
+- The stop bit is expected to be HIGH.
+- A LOW level at the expected stop-bit sampling point can cause a framing error.
+
+The receiver does not need a separate signal saying that transmission has finished. The agreed frame format defines how many bits to receive and when to expect the stop bit.
+
+7. STOP BIT
+------------
+The stop bit is a framing bit, not an additional data bit.
+
+Functions:
+- Marks the end of the frame.
+- Returns the line to idle HIGH.
+- Provides a minimum HIGH interval before the next frame.
+- Allows detection of a framing error if the expected stop bit is LOW.
+
+A stop bit is still present when parity is disabled. In 8N1, the receiver samples eight data bits and then expects the stop bit immediately.
+
+8. PARITY
+---------
+Parity is a simple error-detection mechanism.
+
+Common settings:
+- N: No parity
+- E: Even parity
+- O: Odd parity
+
+Even parity: The total number of logic-1 bits in the data plus parity bit must be even.
+Odd parity: The total number of logic-1 bits in the data plus parity bit must be odd.
+
+Example: 0x41 = 01000001 contains two logic-1 bits.
+
+Even parity:
+- Data has two 1s.
+- Parity bit = 0.
+- Total number of 1s = 2 (even).
+
+Odd parity:
+- Data has two 1s.
+- Parity bit = 1.
+- Total number of 1s = 3 (odd).
+
+The receiver calculates parity from the received data and compares it with the parity bit. A mismatch is reported as a parity error.
+
+Parity limitations:
+- It detects many single-bit errors.
+- It cannot detect every possible error.
+- If two data bits flip, parity may remain unchanged.
+
+9. WHO CALCULATES THE PARITY BIT?
+---------------------------------
+In most MCU UART peripherals, the UART hardware automatically calculates and inserts parity when enabled.
+
+Transmitter:
+1. Programmer provides the data byte.
+2. UART hardware adds the start bit.
+3. If enabled, UART hardware calculates and inserts parity.
+4. UART hardware adds the configured stop bit(s).
+5. The frame is transmitted through TX.
+
+Receiver:
+1. UART hardware detects the start bit.
+2. It samples the configured number of data bits.
+3. If parity is enabled, it checks parity.
+4. It checks the stop bit.
+5. It makes received data available to the MCU and reports errors through status flags, where supported.
+
+The programmer normally configures parity in the UART peripheral settings rather than manually adding a parity bit.
+
+For STM32, settings are commonly configured using STM32CubeMX / STM32CubeIDE:
+- Baud Rate
+- Word Length
+- Parity
+- Stop Bits
+
+STM32 note: When parity is enabled, the configured word length and parity settings determine the available payload-bit count. Check the specific STM32 reference manual and HAL configuration when you need a particular payload length, such as 8 data bits plus parity.
+
+10. COMMON UART CONFIGURATIONS
+------------------------------
+8N1: 8 data bits, no parity, 1 stop bit
+8E1: 8 data bits, even parity, 1 stop bit
+8O1: 8 data bits, odd parity, 1 stop bit
+8N2: 8 data bits, no parity, 2 stop bits
+
+11. WHAT HAPPENS IF UART SETTINGS DO NOT MATCH?
+------------------------------------------------
+Example:
+- MCU1: 9600 baud, 8N1
+- MCU2: 9600 baud, 8E1
+
+Both use the same baud rate and eight data bits, but their parity settings differ.
+
+For 0x41:
+- MCU1 sends start + 8 data bits + stop.
+- MCU2 expects start + 8 data bits + parity + stop.
+- After receiving eight data bits, MCU2 expects a parity bit.
+- MCU1 has already started sending its stop bit, which is HIGH.
+- MCU2 interprets that HIGH as the parity bit.
+- For 0x41, even parity should be 0 because the data contains two 1s.
+- MCU2 receives 1 instead, so it reports a parity error.
+- MCU2 also expects the stop bit one bit period later than MCU1 sends it, so stop-bit timing is misaligned.
+
+The receiver may report a parity error and/or framing error, depending on the UART hardware and timing.
+
+Key takeaway: Both UART devices must agree on baud rate, data length, parity and stop-bit configuration. A mismatch can cause parity errors, framing errors or corrupted data.
+
+12. QUICK REVISION
+------------------
+- UART is asynchronous and has no separate clock line.
+- TX of one device connects to RX of the other.
+- Both devices should share GND.
+- UART line is normally HIGH when idle.
+- Start bit is LOW.
+- Data is transmitted LSB first.
+- Receiver detects the start transition and samples using its configured baud rate.
+- Receiver knows how many data bits to collect from its configuration.
+- Parity is optional.
+- Stop bit is still present when parity is disabled.
+- Stop bit is HIGH and marks the end of a frame.
+- Parity provides simple error detection.
+- UART hardware usually generates and checks parity automatically when enabled.
+- Both ends must use compatible UART settings.
+
+END OF UART STUDY NOTES
