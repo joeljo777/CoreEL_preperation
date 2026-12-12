@@ -1,33 +1,87 @@
 # CoreEL Preparation
 
+Interview and technical preparation workspace for **CoreEL Technologies** (**Design Engineer — Embedded Software**).
 
+---
 
-Interview and technical preparation notes for **CoreEL Technologies** (Design Engineer — Embedded Software).
+## 1. Preparation Roadmap (`CoreEL 3-Day Prep Plan.docx`)
 
-## Repository Structure
+**[CoreEL 3-Day Prep Plan.docx](./CoreEL%203-Day%20Prep%20Plan.docx)** organizes preparation into three focused days (4–6 hours of technical prep per day plus aptitude, logical, and verbal practice):
+
+- **Days 1–2 (Core Gaps & Protocols):** Linux & general OS concepts, Linux device drivers, CAN, RS-232, TCP/UDP network programming, plus revision of C/Embedded C/C++, SPI, I2C, and RTOS (FreeRTOS, IPC, interrupt priorities).
+- **Day 3 (Consolidation & Interview Readiness):** Core engineering subjects, project walkthroughs, and interview readiness.
+
+---
+
+## 2. Repository Structure
 
 ```text
 CoreEL_preperation/
 ├── README.md
 ├── CoreEL 3-Day Prep Plan.docx
 └── Embedded_communication_protocols/
-    ├── I2C_Study_Notes.txt
-    └── Push_Pull_and_Open_Drain_Study_Notes.txt
+    ├── Push_Pull_and_Open_Drain_Study_Notes.txt
+    ├── RS485_Explained_ebook.pdf
+    ├── I2C/
+    │   └── I2C_Study_Notes.txt
+    ├── SPI/
+    │   └── SPI_Complete_Study_Notes.txt
+    └── UART/
+        └── UART_Study_Notes.txt
 ```
 
-## Contents
+---
 
-- **[CoreEL 3-Day Prep Plan.docx](./CoreEL%203-Day%20Prep%20Plan.docx)** — Structured 3-day preparation roadmap covering technical topics, core engineering revision, and aptitude practice.
-- **Embedded Communication Protocols**
-  - **[I2C Study Notes](./Embedded_communication_protocols/I2C_Study_Notes.txt)** — Bus signals (SDA/SCL), START/STOP conditions, 7-bit addressing, R/W bit, ACK/NACK, and multi-device sharing.
-  - **[Push-Pull and Open-Drain Study Notes](./Embedded_communication_protocols/Push_Pull_and_Open_Drain_Study_Notes.txt)** — GPIO output driver stages, active HIGH/LOW vs. Hi-Z with pull-up resistors, and protocol use cases.
+## 3. Study Modules (Block-Level Breakdown)
 
-## Core Preparation Topics
+### GPIO Output Stages — Push-Pull vs. Open-Drain
+- **File:** [Push_Pull_and_Open_Drain_Study_Notes.txt](./Embedded_communication_protocols/Push_Pull_and_Open_Drain_Study_Notes.txt)
+- **Focus:** How the MCU output data register (`ODR`) and output driver stage control physical pins.
+- **Key Blocks Covered:**
+  - **Push-Pull:** Complementary PMOS/NMOS transistors actively drive both HIGH and LOW; fast rising edges; ideal for single-driver lines (GPIO control, SPI, chip-select, clocks).
+  - **Open-Drain:** NMOS pulls LOW and releases to Hi-Z for HIGH via an external pull-up resistor; prevents bus contention on shared lines and enables wired-AND logic (essential for I2C).
+  - **Practical Notes:** Bus conflict analysis, electrical considerations, project examples, and interview Q&A.
 
-- **Programming:** C, Embedded C, C++
-- **Communication Protocols:** I2C, SPI, UART / RS-232, CAN
-- **Operating Systems & Drivers:** Linux / OS concepts, Linux device drivers, RTOS (FreeRTOS, IPC, interrupt priorities)
-- **Networking:** TCP/UDP network programming
+### I2C (Inter-Integrated Circuit)
+- **File:** [I2C_Study_Notes.txt](./Embedded_communication_protocols/I2C/I2C_Study_Notes.txt)
+- **Focus:** Synchronous, multi-device, two-wire serial bus (`SDA` and `SCL`) using open-drain signaling.
+- **Key Blocks Covered:**
+  - **Framing & Addressing:** `START` / `STOP` conditions, 7-bit target addressing + `R/W` bit (`0` = Write, `1` = Read), and 9th-clock `ACK` / `NACK`.
+  - **Bus Behavior:** Typical read/write sequences, clock stretching, and open-drain pull-up resistor requirements.
+  - **Implementation Examples:** STM32 sharing one bus between a `MAX30102` pulse-oximeter and `SSD1306` OLED, plus Arduino `Wire` bus scanner and register-read examples.
 
+### SPI (Serial Peripheral Interface)
+- **File:** [SPI_Complete_Study_Notes.txt](./Embedded_communication_protocols/SPI/SPI_Complete_Study_Notes.txt)
+- **Focus:** High-speed, synchronous, full-duplex serial communication (`SCLK`, `MOSI`, `MISO`, `CS/SS`).
+- **Key Blocks Covered:**
+  - **Core Mechanism:** Master/slave shift-register exchange for simultaneous transmit and receive, plus active-low/active-high `CS` handling.
+  - **Clocking Modes:** `CPOL` (clock polarity) and `CPHA` (clock phase) defining the four SPI modes.
+  - **Topologies:** Standard multi-slave (individual `CS` lines) vs. daisy-chain topology (clock-pulse calculation, data movement, shift register vs. output latch).
+  - **Applications & Prep:** Real-life use cases, common interview questions, and quick revision.
 
-**The CHASE Continues **
+### UART (Universal Asynchronous Receiver/Transmitter)
+- **File:** [UART_Study_Notes.txt](./Embedded_communication_protocols/UART/UART_Study_Notes.txt)
+- **Focus:** Asynchronous point-to-point serial communication without a shared clock line.
+- **Key Blocks Covered:**
+  - **Wiring & Line States:** Crossed `TX` ↔ `RX` with common `GND`; Idle HIGH, Start bit LOW, Stop bit HIGH.
+  - **Timing & Framing:** Baud rate and bit-time calculation ($T_{\text{bit}} = 1 / \text{baud}$), LSB-first transmission, `8N1` frame structure, and start/stop synchronization.
+  - **Error Checking & Mismatches:** Hardware parity calculation/verification, status error flags, common configurations, and failure modes when settings mismatch.
+
+### RS-485 Reference
+- **File:** [RS485_Explained_ebook.pdf](./Embedded_communication_protocols/RS485_Explained_ebook.pdf)
+- **Focus:** Reference eBook covering differential serial communication over RS-485.
+
+---
+
+## 4. Target Topic Checklist
+
+| Domain | Topics |
+| :--- | :--- |
+| **Programming** | C, Embedded C, C++ |
+| **Communication Protocols** | I2C, SPI, UART / RS-232, RS-485, CAN |
+| **OS & Device Drivers** | Linux / general OS concepts, Linux device drivers, RTOS (FreeRTOS, IPC, interrupt priorities) |
+| **Networking** | TCP/UDP network programming |
+
+---
+
+**The CHASE Continues**
