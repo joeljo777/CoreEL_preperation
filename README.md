@@ -30,4 +30,4 @@ CoreEL_preperation/
 - **Networking:** TCP/UDP network programming
 
 
-**The CHASE Continues**
+**The CHASE Continues **
