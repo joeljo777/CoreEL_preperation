@@ -4,12 +4,12 @@ Interview and technical preparation workspace for **CoreEL Technologies** (**Des
 
 ---
 
-## 1. Preparation Roadmap (`CoreEL 2-Day Prep Plan.docx`)
+## 1. Preparation Roadmap (2-Day Strategy)
 
-**[CoreEL 2-Day Prep Plan.docx](./CoreEL%203-Day%20Prep%20Plan.docx)** organizes preparation into three focused days (4–6 hours of technical prep per day plus aptitude, logical, and verbal practice):
+Adapted from **[CoreEL 3-Day Prep Plan.docx](./CoreEL%203-Day%20Prep%20Plan.docx)** into two focused days (covering technical prep plus aptitude, logical, and verbal practice):
 
-- **Days 1 (Core Gaps & Protocols):** Linux & general OS concepts, Linux device drivers, CAN, RS-232, TCP/UDP network programming, plus revision of C/Embedded C/C++, SPI, I2C, and RTOS (FreeRTOS, IPC, interrupt priorities).
-- **Day 2 (Consolidation & Interview Readiness):** Core engineering subjects, project walkthroughs, and interview readiness.
+- **Day 1 (Core Gaps & Protocols):** Linux & general OS concepts, Linux device drivers, CAN, RS-232/RS-485, and embedded communication protocols (I2C, SPI, UART, Push-Pull/Open-Drain), plus revision of C/Embedded C/C++ and RTOS (FreeRTOS, IPC, interrupt priorities).
+- **Day 2 (Networking, Consolidation & Interview Readiness):** TCP/UDP network programming, core engineering subjects, project walkthroughs, and interview readiness.
 
 ---
 
