@@ -25,6 +25,8 @@ CoreEL_preperation/
     ├── RS485_Explained_ebook.pdf
     ├── I2C/
     │   └── I2C_Study_Notes.txt
+    ├── RS-232/
+    │   └── RS232_Study_Notes.txt
     ├── SPI/
     │   └── SPI_Complete_Study_Notes.txt
     └── UART/
@@ -67,6 +69,14 @@ CoreEL_preperation/
   - **Wiring & Line States:** Crossed `TX` ↔ `RX` with common `GND`; Idle HIGH, Start bit LOW, Stop bit HIGH.
   - **Timing & Framing:** Baud rate and bit-time calculation ($T_{\text{bit}} = 1 / \text{baud}$), LSB-first transmission, `8N1` frame structure, and start/stop synchronization.
   - **Error Checking & Mismatches:** Hardware parity calculation/verification, status error flags, common configurations, and failure modes when settings mismatch.
+
+### RS-232 (Recommended Standard 232)
+- **File:** [RS232_Study_Notes.txt](./Embedded_communication_protocols/RS-232/RS232_Study_Notes.txt)
+- **Focus:** Point-to-point physical electrical standard for asynchronous serial communication.
+- **Key Blocks Covered:**
+  - **Voltage Levels & Inversion:** Bipolar signaling (`-3 V` to `-15 V` = Logic 1/Mark, `+3 V` to `+15 V` = Logic 0/Space) and why it differs from TTL/CMOS UART.
+  - **Hardware & Wiring:** DB-9 pinout, straight-through vs. null-modem cabling, and MCU interfacing via `MAX232`/`MAX3232` charge-pump transceivers.
+  - **Limits & Comparison:** Distance/capacitance limits (~15 m), RS-232 vs. RS-485 comparison, interview Q&A, and quick revision.
 
 ### RS-485 Reference
 - **File:** [RS485_Explained_ebook.pdf](./Embedded_communication_protocols/RS485_Explained_ebook.pdf)
