@@ -159,4 +159,4 @@ A. Both TX outputs drive into each other and neither RX receives data. A
 - Minimal DB-9 wiring: Pin 2 (RXD), Pin 3 (TXD), Pin 5 (GND).
 - Typical max cable length: ~15 m (limited by capacitance and single-ended noise).
 
-END OF RS-232 STUDY NOTES
+

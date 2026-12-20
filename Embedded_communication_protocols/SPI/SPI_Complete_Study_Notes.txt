@@ -332,4 +332,4 @@ A. No. Daisy-chain support and framing requirements must be specified by
 - Old data shifts along the chain and eventually exits through MISO.
 - Some devices use a separate latch to update outputs after shifting.
 
-END OF SPI STUDY NOTES
+

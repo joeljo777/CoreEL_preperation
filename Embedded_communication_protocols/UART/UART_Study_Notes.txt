@@ -213,4 +213,4 @@ Key takeaway: Both UART devices must agree on baud rate, data length, parity and
 - UART hardware usually generates and checks parity automatically when enabled.
 - Both ends must use compatible UART settings.
 
-END OF UART STUDY NOTES
+
