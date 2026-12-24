@@ -19,7 +19,6 @@ Interview and technical preparation workspace for **CoreEL Technologies** (**Des
 CoreEL_preperation/
 ├── README.md
 ├── CoreEL 2-Day Prep Plan.docx
-├── CoreEL 3-Day Prep Plan.docx
 └── Embedded_communication_protocols/
     ├── Push_Pull_and_Open_Drain_Study_Notes.txt
     ├── RS485_Explained_ebook.pdf
@@ -72,11 +71,11 @@ CoreEL_preperation/
 
 ### RS-232 (Recommended Standard 232)
 - **File:** [RS232_Study_Notes.txt](./Embedded_communication_protocols/RS-232/RS232_Study_Notes.txt)
-- **Focus:** Point-to-point physical electrical standard for asynchronous serial communication.
+- **Focus:** Point-to-point physical-layer electrical interface standard for asynchronous serial communication (distinct from the UART framing peripheral).
 - **Key Blocks Covered:**
-  - **Voltage Levels & Inversion:** Bipolar signaling (`-3 V` to `-15 V` = Logic 1/Mark, `+3 V` to `+15 V` = Logic 0/Space) and why it differs from TTL/CMOS UART.
+  - **Voltage Levels & Noise Margin:** Bipolar signaling (`-3 V` to `-15 V` = Logic 1/Mark, `+3 V` to `+15 V` = Logic 0/Space), improved noise margin over TTL/CMOS UART, and single-ended vulnerability to ground-potential shifts.
   - **Hardware & Wiring:** DB-9 pinout, straight-through vs. null-modem cabling, and MCU interfacing via `MAX232`/`MAX3232` charge-pump transceivers.
-  - **Limits & Comparison:** Distance/capacitance limits (~15 m), RS-232 vs. RS-485 comparison, interview Q&A, and quick revision.
+  - **Electrical Limits & Differential Concepts:** Practical `~15 m` guideline (`~2500 pF` max capacitance), differential signalling (`Vdiff = VA - VB`), common-mode noise rejection, `VCM = (VA + VB) / 2`, RS-485 `-7 V <= VCM <= +12 V` range with worked ground-shift example, galvanic isolation, RS-232 vs. RS-485 comparison, interview Q&A, and quick revision.
 
 ### RS-485 Reference
 - **File:** [RS485_Explained_ebook.pdf](./Embedded_communication_protocols/RS485_Explained_ebook.pdf)
