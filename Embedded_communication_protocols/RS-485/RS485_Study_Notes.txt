@@ -1,0 +1,375 @@
+RS-485 STUDY NOTES
+==================
+
+1. INTRODUCTION
+---------------
+RS-485 (TIA/EIA-485) is a differential electrical interface standard used for serial communication.
+It defines the electrical characteristics of drivers and receivers; it does not define UART framing,
+message format, addressing, or a complete communication protocol.
+
+A UART peripheral can generate asynchronous serial data, and an RS-485 transceiver converts the
+UART logic signals into differential signals suitable for an RS-485 cable.
+
+Key features:
+- Differential signalling.
+- Supports multipoint communication.
+- Multiple transceivers can share a bus.
+- Can operate in half-duplex or full-duplex configurations.
+- Commonly used in industrial and electrically noisy environments.
+
+2. TWO-WIRE RS-485: HALF-DUPLEX
+------------------------------
+A typical two-wire RS-485 network uses one differential pair:
+- A
+- B
+
+The same pair carries data in both directions. Therefore, only one driver should actively transmit
+at a time. This is called half-duplex communication.
+
+A common/reference conductor is often provided in addition to the two data wires. It helps keep
+the common-mode voltage within the receiver's permitted range.
+
+Traditional RS-485 receiver common-mode input range:
+    -7 V <= VCM <= +12 V
+
+Common-mode voltage is:
+    VCM = (VA + VB) / 2
+
+Here, VA and VB are the voltages on the two bus wires measured relative to the receiver's local
+ground.
+
+If the ground-potential difference between devices pushes the receiver's common-mode voltage
+outside its permitted range, communication may become unreliable and the transceiver may be
+damaged. A reference conductor can help control this difference. For substantial ground
+differences, galvanic isolation may be required.
+
+Note: The -7 V to +12 V range is the traditional RS-485 receiver common-mode range. Always check
+the exact transceiver datasheet for its guaranteed operating limits.
+
+3. DRIVER ENABLE AND HIGH-IMPEDANCE STATE
+-----------------------------------------
+An RS-485 transceiver normally has a Driver Enable (DE) control.
+
+Typical DE behaviour:
+- DE = HIGH: Driver enabled; it actively drives the differential bus.
+- DE = LOW: Driver disabled; its outputs enter a high-impedance (Hi-Z) state.
+
+Hi-Z means the disabled driver's output is electrically non-driving, allowing another transceiver
+to drive the shared bus.
+
+Important:
+- Only one driver should actively drive a two-wire half-duplex bus at a time.
+- Disabling the driver does not necessarily disable the receiver.
+- The receiver commonly has a separate enable input, often named /RE (active-low).
+- Bus access must be coordinated by the communication protocol or controller to prevent two
+  drivers from transmitting simultaneously.
+
+4. FOUR-WIRE RS-485: FULL-DUPLEX
+-------------------------------
+Four-wire RS-485 uses two differential pairs:
+- One pair carries data from the master/transmitter side to the slave/receiver side.
+- The other pair carries data in the reverse direction.
+
+This allows transmission and reception to occur simultaneously, so it is full-duplex.
+
+A common arrangement is:
+- Master TX pair -> Slave RX pair.
+- Slave TX pair -> Master RX pair.
+
+The pairs are not inherently restricted to commands and replies. They simply provide separate
+differential paths for the two directions.
+
+5. UNIT LOADS AND NUMBER OF DEVICES
+-----------------------------------
+The traditional RS-485 specification supports a bus loading equivalent to 32 unit loads.
+
+A receiver with a fractional unit-load rating places less electrical load on the bus. This allows
+more receivers to be connected while staying within the same total loading limit.
+
+Examples:
+- 1 unit-load receiver: up to 32 receivers.
+- 1/2 unit-load receiver: up to 64 receivers.
+- 1/4 unit-load receiver: up to 128 receivers.
+- 1/8 unit-load receiver: up to 256 receivers.
+
+Example:
+    256 receivers x 1/8 unit load = 32 unit loads
+
+Therefore, 256 devices does NOT mean 256 unit loads. It means 256 receivers whose combined loading
+is equivalent to 32 unit loads.
+
+These are theoretical loading limits. Actual practical device count may be lower due to cable
+capacitance, cable length, data rate, topology, termination, and transceiver specifications.
+
+6. TERMINATION RESISTORS
+------------------------
+A transmission cable has a characteristic impedance, Z0. Many RS-485 twisted-pair cables have a
+characteristic impedance of approximately 120 ohms.
+
+A termination resistor is connected across the differential pair at each physical end of the
+main bus. Its resistance should approximately match the cable characteristic impedance:
+
+    RT ~= Z0
+
+For a cable with approximately 120-ohm characteristic impedance, a 120-ohm termination resistor
+is commonly used.
+
+Purpose:
+- Absorbs signal energy at the end of the cable.
+- Reduces impedance mismatch.
+- Minimizes signal reflections.
+- Helps preserve signal integrity, especially with long cables and high data rates.
+
+Do not place a termination resistor at every device. In a conventional linear bus, termination is
+normally fitted at the two physical ends of the main transmission line.
+
+7. SIGNAL REFLECTIONS
+---------------------
+A digital signal travels along the cable as an electromagnetic wave.
+
+When the signal reaches the end of a transmission line, the termination should absorb its energy.
+If the termination impedance does not match the cable's characteristic impedance, some signal
+energy is reflected back along the cable.
+
+Example:
+- Cable characteristic impedance: 120 ohms.
+- Correct termination: approximately 120 ohms.
+- Incorrect termination: for example, 60 ohms or an open circuit.
+
+An impedance mismatch causes reflections. The reflected signal can interfere with the original
+signal and cause:
+- Waveform distortion.
+- Overshoot and undershoot.
+- Ringing.
+- Multiple threshold crossings.
+- Incorrect logic interpretation by the receiver.
+
+Reflections are especially problematic with long cables, high data rates, poor topology, and
+long stubs.
+
+8. UNSTABLE IDLE STATE / FLOATING BUS
+-------------------------------------
+In a two-wire half-duplex network, all drivers may become disabled when no device is transmitting.
+
+When all drivers are disabled, the differential pair may be undriven (floating). Noise can then
+cause the differential voltage to fluctuate.
+
+This can cause the receiver to interpret noise as data.
+
+Why this affects UART:
+- UART normally expects its receive line to remain in the idle state (logic HIGH).
+- Noise may cause an apparent HIGH-to-LOW transition.
+- The UART may interpret that transition as a possible start bit.
+- It may sample subsequent noise and produce incorrect data or framing errors.
+
+Solution: FAIL-SAFE BIASING
+---------------------------
+External fail-safe biasing commonly uses:
+- A pull-up resistor from one bus line to the supply.
+- A pull-down resistor from the other bus line to ground.
+
+These resistors establish a defined differential voltage when all drivers are disabled, helping
+the receiver maintain a known idle state.
+
+Important distinction:
+- Termination resistors reduce reflections.
+- Biasing resistors establish a defined idle bus state.
+
+Modern RS-485 transceivers may include integrated fail-safe receiver circuitry. Depending on the
+device, external bias resistors may not be required. Always check the datasheet and ensure the
+chosen bias network produces sufficient differential voltage under the actual bus loading.
+
+9. GROUND DIFFERENCES AND SURGES
+-------------------------------
+Devices in an industrial network may have different ground potentials because of:
+- Separate power supplies.
+- Long ground connections.
+- Large electrical loads and switching equipment.
+- Ground-potential differences.
+- Lightning-induced surges and other electrical transients.
+
+If the common-mode voltage at a receiver goes outside its permitted range, communication may fail
+or the transceiver may be damaged.
+
+Possible protection measures:
+- Galvanic isolation between the MCU/logic side and the RS-485 bus side.
+- An isolated power supply for the bus-side circuitry when required.
+- TVS diodes and suitable surge-protection components.
+- Proper grounding and cable installation.
+
+With galvanic isolation:
+- MCU side uses its logic ground.
+- Bus side uses an isolated ground/reference.
+- The isolation barrier prevents direct conductive current flow between the two sides while
+  allowing communication signals to cross through an isolation device.
+
+Isolation alone does not protect against every surge. The isolation rating, creepage/clearance,
+surge protection, grounding, and installation must all be considered.
+
+10. WIRING TOPOLOGY AND CABLE
+-----------------------------
+A conventional RS-485 network should generally use a linear bus topology.
+
+Recommended arrangement:
+- One continuous main differential pair.
+- Multiple transceivers connected along the bus.
+- Short branches (stubs) from the main bus to individual devices.
+- Termination at the two physical ends of the main bus.
+
+A. TWISTED-PAIR CABLE
+Twisting the two conductors helps external electromagnetic interference couple similarly into
+both wires. The differential receiver rejects much of this common-mode interference.
+
+B. SHIELDED TWISTED-PAIR
+A shield can provide additional protection in electrically noisy environments. The shield must
+be grounded according to the installation and equipment design; incorrect shield grounding can
+create unwanted currents or ground-loop problems.
+
+C. STUB LENGTH
+A stub is a branch of cable from the main bus to a device.
+
+Keep stubs short because each branch creates an impedance discontinuity. A long stub can cause
+signal reflections and waveform distortion. The allowable stub length depends on data rate,
+cable characteristics, driver rise/fall time, and network design.
+
+D. STAR TOPOLOGY
+A conventional star topology is generally discouraged for high-speed RS-485 because multiple
+branches create impedance discontinuities and reflections.
+
+E. DAISY-CHAIN / LINEAR BUS
+A daisy-chain arrangement along one continuous main cable is generally the preferred topology.
+Keep device stubs short and terminate the two physical ends of the main bus.
+
+Correction to remember:
+- Linear daisy-chain bus: generally recommended.
+- Star topology with long branches: generally avoid unless using equipment or a design specifically
+  intended to support it.
+
+11. COMMON RS-485 COMMUNICATION FAILURE CAUSES
+------------------------------------------------
+1. Signal reflections:
+   Caused by impedance mismatch, incorrect/missing termination, or poor topology.
+   Remedy: Match termination to cable characteristic impedance and use a suitable linear bus.
+
+2. Unstable idle / floating bus:
+   Caused when all drivers are disabled and the bus has no defined differential state.
+   Remedy: Use suitable fail-safe biasing or transceivers with integrated fail-safe receivers.
+
+3. Ground differences and electrical surges:
+   Can push common-mode voltage outside the permitted range or damage the transceiver.
+   Remedy: Use suitable grounding, galvanic isolation, and surge protection.
+
+4. Electromagnetic interference:
+   Can couple into the cable and corrupt the differential signal, especially if the wiring is poor.
+   Remedy: Use twisted-pair cable, appropriate shielding, good routing, and proper installation.
+
+5. Poor wiring topology and long stubs:
+   Create impedance discontinuities and reflections.
+   Remedy: Use a linear bus, keep stubs short, and terminate the physical ends.
+
+6. Multiple drivers transmitting simultaneously:
+   Two or more enabled drivers may drive opposite states on the same bus, causing contention and
+   corrupted data; excessive contention can stress the drivers.
+   Remedy: Use protocol-level bus control so only one driver transmits at a time.
+
+12. RS-232 VS RS-422 VS RS-485
+------------------------------
+RS-232:
+- Single-ended signalling.
+- Typically point-to-point.
+- Uses separate TX and RX signal paths for full-duplex communication.
+- Uses bipolar voltage levels relative to a common signal ground.
+- Not designed for a multidrop shared bus.
+
+RS-422:
+- Differential signalling.
+- Typically one driver and multiple receivers (traditional limit: up to 10 unit-load receivers).
+- Can support full-duplex using two differential pairs.
+- Not a multidriver shared bus standard.
+
+RS-485:
+- Differential signalling.
+- Supports multiple drivers and multiple receivers on a shared bus.
+- Two-wire configuration is commonly half-duplex.
+- Four-wire configuration can provide full-duplex.
+- Traditional bus loading is 32 unit loads; fractional-unit-load transceivers can allow more
+  physical receivers.
+
+13. IMPORTANT DESIGN NOTES
+---------------------------
+- RS-485 A/B naming and polarity conventions can differ between manufacturers. Follow the
+  transceiver datasheet rather than assuming every vendor uses identical A/B labels.
+- The common-mode range, receiver thresholds, driver output levels, unit-load rating, and fail-safe
+  behaviour depend on the standard and the specific transceiver.
+- Do not assume that every RS-485 network needs external bias resistors; check whether the
+  transceivers already provide fail-safe behaviour.
+- Do not terminate every node. In a conventional linear bus, termination belongs at the two
+  physical ends.
+- A third reference conductor is often useful, but it is not a substitute for proper isolation
+  and surge protection where large ground differences or transients are expected.
+- Cable length and maximum data rate are related. The achievable performance depends on the cable,
+  transceivers, topology, loading, and installation.
+
+14. COMMON INTERVIEW QUESTIONS
+------------------------------
+Q1. What is RS-485?
+A. A differential electrical interface standard used for robust serial communication and
+   multipoint networks.
+
+Q2. Why is RS-485 preferred in industrial environments?
+A. Differential signalling provides good rejection of common-mode noise, and the standard supports
+   long-distance multipoint communication when properly designed.
+
+Q3. Why is two-wire RS-485 half-duplex?
+A. The same differential pair is used for both transmission directions, so only one driver should
+   transmit at a time.
+
+Q4. How does four-wire RS-485 achieve full-duplex?
+A. It uses two separate differential pairs, one for each direction.
+
+Q5. What is the purpose of DE?
+A. DE controls whether the RS-485 driver actively drives the bus or enters a high-impedance state.
+
+Q6. What is a unit load?
+A. A standard measure of the electrical load a receiver places on an RS-485 bus.
+
+Q7. Why are termination resistors used?
+A. To match the cable characteristic impedance and reduce signal reflections.
+
+Q8. Why is 120 ohms commonly used?
+A. Many RS-485 twisted-pair cables have a characteristic impedance close to 120 ohms.
+
+Q9. What is fail-safe biasing?
+A. A pull-up/pull-down resistor network that establishes a defined differential voltage when no
+   driver is active.
+
+Q10. Why should stubs be short?
+A. Long stubs create impedance discontinuities and can cause signal reflections.
+
+Q11. Why is a linear bus preferred over a star?
+A. A linear bus minimizes branches and impedance discontinuities, reducing reflections.
+
+Q12. Why might galvanic isolation be used?
+A. To prevent ground-potential differences and certain electrical disturbances from directly
+   affecting the MCU-side circuitry.
+
+15. QUICK REVISION
+------------------
+- RS-485 is an electrical interface standard, not a complete communication protocol.
+- Two-wire RS-485: one differential pair, half-duplex.
+- Four-wire RS-485: two differential pairs, full-duplex.
+- Traditional receiver common-mode range: -7 V to +12 V.
+- DE HIGH: driver enabled.
+- DE LOW: driver disabled, output is high impedance.
+- Traditional loading: 32 unit loads.
+- 1/8 unit-load receivers: theoretically up to 256 receivers within 32 unit loads.
+- Termination: RT approximately equals cable characteristic impedance Z0.
+- 120 ohms is common for cable with approximately 120-ohm characteristic impedance.
+- Termination reduces reflections.
+- Fail-safe biasing establishes a defined idle differential voltage.
+- Isolation and surge protection help protect against ground differences and transients.
+- Use twisted-pair cable and a linear bus topology.
+- Keep stubs short.
+- Terminate the two physical ends of the main bus.
+
+END OF RS-485 STUDY NOTES
