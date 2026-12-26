@@ -26,6 +26,10 @@ CoreEL_preperation/
     │   └── I2C_Study_Notes.txt
     ├── RS-232/
     │   └── RS232_Study_Notes.txt
+    ├── RS-422/
+    │   └── RS422_Study_Notes.txt
+    ├── RS-485/
+    │   └── RS485_Study_Notes.txt
     ├── SPI/
     │   └── SPI_Complete_Study_Notes.txt
     └── UART/
@@ -77,9 +81,21 @@ CoreEL_preperation/
   - **Hardware & Wiring:** DB-9 pinout, straight-through vs. null-modem cabling, and MCU interfacing via `MAX232`/`MAX3232` charge-pump transceivers.
   - **Electrical Limits & Differential Concepts:** Practical `~15 m` guideline (`~2500 pF` max capacitance), differential signalling (`Vdiff = VA - VB`), common-mode noise rejection, `VCM = (VA + VB) / 2`, RS-485 `-7 V <= VCM <= +12 V` range with worked ground-shift example, galvanic isolation, RS-232 vs. RS-485 comparison, interview Q&A, and quick revision.
 
-### RS-485 Reference
-- **File:** [RS485_Explained_ebook.pdf](./Embedded_communication_protocols/RS485_Explained_ebook.pdf)
-- **Focus:** Reference eBook covering differential serial communication over RS-485.
+### RS-422 (TIA/EIA-422)
+- **File:** [RS422_Study_Notes.txt](./Embedded_communication_protocols/RS-422/RS422_Study_Notes.txt)
+- **Focus:** Differential, four-wire full-duplex electrical interface standard for one driver and multiple receivers.
+- **Key Blocks Covered:**
+  - **Topology & Signalling:** Dedicated TX/RX differential pairs, differential noise rejection, and single-driver / multi-receiver operation (up to 10 unit-load receivers).
+  - **Common-Mode & Termination:** Common-mode voltage range with worked ground-potential difference example, receiver-end termination resistor, and RS-422 vs. RS-232 vs. RS-485 comparison.
+  - **Prep:** Quick revision and common interview Q&A.
+
+### RS-485 (TIA/EIA-485)
+- **Files:** [RS485_Study_Notes.txt](./Embedded_communication_protocols/RS-485/RS485_Study_Notes.txt) · [RS485_Explained_ebook.pdf](./Embedded_communication_protocols/RS485_Explained_ebook.pdf)
+- **Focus:** Differential, multipoint electrical interface standard for industrial and long-distance serial communication.
+- **Key Blocks Covered:**
+  - **Bus Configurations & Control:** 2-wire half-duplex vs. 4-wire full-duplex, `DE` / `/RE` high-impedance (`Hi-Z`) bus control, and unit-load scaling (32 unit loads up to 256 nodes at 1/8 unit load).
+  - **Signal Integrity & Protection:** `120 ohm` end termination, signal reflections, fail-safe biasing for floating idle lines, linear daisy-chain vs. star topology, stub limits, galvanic isolation, and surge protection.
+  - **Comparisons & Prep:** RS-232 vs. RS-422 vs. RS-485 breakdown, failure-cause troubleshooting, design notes, interview Q&A, and quick revision.
 
 ---
 
@@ -88,7 +104,7 @@ CoreEL_preperation/
 | Domain | Topics |
 | :--- | :--- |
 | **Programming** | C, Embedded C, C++ |
-| **Communication Protocols** | I2C, SPI, UART / RS-232, RS-485, CAN |
+| **Communication Protocols** | I2C, SPI, UART / RS-232, RS-422, RS-485, CAN |
 | **OS & Device Drivers** | Linux / general OS concepts, Linux device drivers, RTOS (FreeRTOS, IPC, interrupt priorities) |
 | **Networking** | TCP/UDP network programming |
 
